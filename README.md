@@ -22,6 +22,8 @@
 
 ## A SaaS Dashboard and Checkout, One Clone Away
 
+This is a local demo: the Subscribe button creates a mock checkout session and does not charge money.
+
 This repository is a polished Flisk **Project-Stack-Resource (PSR)** starter for SaaS products.
 It splits account metrics, activity, pricing plans, and a working checkout button into independently runnable resources.
 
