@@ -163,3 +163,5 @@ bun run typecheck
   &nbsp;&nbsp;/&nbsp;&nbsp;
   MIT License
 </p>
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks, and pull requests.
