@@ -1,0 +1,15 @@
+version: 2
+updates:
+  - package-ecosystem: bun
+    directories:
+      - "/"
+      - "/services/app/dashboard-api"
+      - "/services/app/dashboard-app"
+      - "/services/billing/billing-api"
+      - "/services/billing/checkout-app"
+    schedule:
+      interval: weekly
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
