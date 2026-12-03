@@ -38,7 +38,7 @@ You declare each SaaS service in a compact `service.json`. Flisk discovers the l
 ## Run It
 
 
-> **Repository-pinned CLI (optional):** Run `bun install` from the repository root to install the version pinned in `package.json`. Use `bun run flisk:project` to initialize project config, `bun run flisk:dry-run` to preview startup, or `bun run flisk:up -- <stack>` to start a stack. The global npm and standalone binary installation paths remain available.
+> **Repository-pinned CLI (optional):** Run `bun install --frozen-lockfile` from the repository root to install Flisk CLI 1.4.78, the version pinned in `package.json`. The end-to-end workflow checks the pinned version and the latest npm release. Use `bun run flisk:project` to initialize project config, `bun run flisk:dry-run` to preview startup, or `bun run flisk:up -- <stack>` to start a stack. The global npm and standalone binary installation paths remain available.
 
 ### Prerequisites
 

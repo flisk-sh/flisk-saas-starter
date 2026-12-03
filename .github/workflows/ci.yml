@@ -42,9 +42,13 @@ jobs:
         run: flisk doctor --no-ping
 
   e2e:
-    name: 🚀 Flisk end-to-end smoke test
+    name: 🚀 Flisk end-to-end smoke test (${{ matrix.flisk-channel }})
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        flisk-channel: [pinned, latest]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -60,9 +64,15 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get remove --purge -y 'postgresql*' >/dev/null 2>&1 || true
           sudo fuser -k 5432/tcp 2>/dev/null || true
       - name: Install Flisk
-        # Pinned: 1.4.51 to 1.4.67 break every Prisma image build (the stashed Prisma CLI is a
-        # dangling symlink, flisk-sh/flisk#4409). Back to @latest once a release contains that fix.
-        run: npm install --global @flisk-sh/flisk@1.4.50
+        env:
+          FLISK_CHANNEL: ${{ matrix.flisk-channel }}
+        run: |
+          version="$FLISK_CHANNEL"
+          if [ "$version" = pinned ]; then
+            version="$(node -p "require('./package.json').devDependencies['@flisk-sh/flisk']")"
+          fi
+          npm install --global "@flisk-sh/flisk@$version"
+          flisk --version
       - name: Generate project configuration
         run: flisk project --yes
       - name: Install frontend dependencies for the host typecheck
