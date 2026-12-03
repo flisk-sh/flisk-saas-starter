@@ -10,7 +10,7 @@
         "typecheck": "tsc --noEmit"
     },
     "dependencies": {
-        "hono": "^4.6.16",
+        "hono": "^4.13.23",
         "@prisma/client": "7.5.0",
         "@prisma/adapter-pg": "7.10.0"
     },
