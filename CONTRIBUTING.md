@@ -12,4 +12,4 @@ Open a pull request against the default branch. Describe the change, link the is
 
 ## Community standards
 
-This repository follows the [Flisk code of conduct](https://github.com/flisk-sh/.github/blob/main/CODE_OF_CONDUCT.md). Report conduct concerns privately to [hello@flisk.sh](mailto:hello@flisk.sh).
+This repository follows the [Flisk code of conduct](CODE_OF_CONDUCT.md). Report conduct concerns privately to [hello@flisk.sh](mailto:hello@flisk.sh).
