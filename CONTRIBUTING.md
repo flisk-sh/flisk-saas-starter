@@ -9,3 +9,7 @@ Install Bun and the Flisk CLI, start Docker, and install Tilt. Run `bun install 
 Fork this repository and create a branch from the default branch. Keep each pull request focused on one change. Use a short commit subject such as `docs: clarify the setup steps`, and sign off your commits with `git commit -s`.
 
 Open a pull request against the default branch. Describe the change, link the issue if there is one, and list the checks you ran and their results.
+
+## Community standards
+
+This repository follows the [Flisk code of conduct](https://github.com/flisk-sh/.github/blob/main/CODE_OF_CONDUCT.md). Report conduct concerns privately to [hello@flisk.sh](mailto:hello@flisk.sh).
