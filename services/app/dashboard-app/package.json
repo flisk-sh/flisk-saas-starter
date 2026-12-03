@@ -12,13 +12,13 @@
         "@gsap/react": "^2.1.2",
         "gsap": "^3.12.5",
         "react": "^18.3.1",
-        "react-dom": "^18.3.1"
+        "react-dom": "^19.3.1"
     },
     "devDependencies": {
         "@types/bun": "^1.4.2",
         "@types/node": "^20.0.0",
         "@types/react": "^18.3.18",
-        "@types/react-dom": "^18.3.5",
+        "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^4.3.4",
         "typescript": "^5.7.2",
         "vite": "^5.4.11",
