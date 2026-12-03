@@ -28,10 +28,14 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
       - name: Free port 5432
         run: |
-          sudo systemctl stop postgresql.socket 'postgresql@*.socket' 2>/dev/null || true
-          sudo systemctl stop postgresql.service 'postgresql@*.service' 2>/dev/null || true
-          sudo DEBIAN_FRONTEND=noninteractive apt-get remove --purge -y 'postgresql*' >/dev/null 2>&1 || true
+          if ! sudo ss -ltn 2>/dev/null | grep -q ':5432 '; then
+            echo "port 5432 is free (${SECONDS}s)"
+            exit 0
+          fi
+          sudo systemctl stop postgresql.socket 'postgresql@*.socket' postgresql.service 'postgresql@*.service' 2>/dev/null || true
+          sudo systemctl mask postgresql.service postgresql.socket 2>/dev/null || true
           sudo fuser -k 5432/tcp 2>/dev/null || true
+          echo "stopped and masked postgres (${SECONDS}s)"
       - name: Install Flisk
         # Pinned: 1.4.51 to 1.4.67 break every Prisma image build (the stashed Prisma CLI is a
         # dangling symlink, flisk-sh/flisk#4409). Back to @latest once a release contains that fix.
@@ -59,10 +63,14 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
       - name: Free port 5432
         run: |
-          sudo systemctl stop postgresql.socket 'postgresql@*.socket' 2>/dev/null || true
-          sudo systemctl stop postgresql.service 'postgresql@*.service' 2>/dev/null || true
-          sudo DEBIAN_FRONTEND=noninteractive apt-get remove --purge -y 'postgresql*' >/dev/null 2>&1 || true
+          if ! sudo ss -ltn 2>/dev/null | grep -q ':5432 '; then
+            echo "port 5432 is free (${SECONDS}s)"
+            exit 0
+          fi
+          sudo systemctl stop postgresql.socket 'postgresql@*.socket' postgresql.service 'postgresql@*.service' 2>/dev/null || true
+          sudo systemctl mask postgresql.service postgresql.socket 2>/dev/null || true
           sudo fuser -k 5432/tcp 2>/dev/null || true
+          echo "stopped and masked postgres (${SECONDS}s)"
       - name: Install Flisk
         env:
           FLISK_CHANNEL: ${{ matrix.flisk-channel }}
