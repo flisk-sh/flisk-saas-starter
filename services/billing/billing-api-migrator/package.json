@@ -12,6 +12,6 @@
         "@prisma/adapter-pg": "7.10.0"
     },
     "devDependencies": {
-        "prisma": "7.5.0"
+        "prisma": "7.10.1"
     }
 }
