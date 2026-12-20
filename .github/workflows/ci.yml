@@ -19,8 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -28,10 +28,14 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
       - name: Free port 5432
         run: |
-          sudo systemctl stop postgresql.socket 'postgresql@*.socket' 2>/dev/null || true
-          sudo systemctl stop postgresql.service 'postgresql@*.service' 2>/dev/null || true
-          sudo DEBIAN_FRONTEND=noninteractive apt-get remove --purge -y 'postgresql*' >/dev/null 2>&1 || true
+          if ! sudo ss -ltn 2>/dev/null | grep -q ':5432 '; then
+            echo "port 5432 is free (${SECONDS}s)"
+            exit 0
+          fi
+          sudo systemctl stop postgresql.socket 'postgresql@*.socket' postgresql.service 'postgresql@*.service' 2>/dev/null || true
+          sudo systemctl mask postgresql.service postgresql.socket 2>/dev/null || true
           sudo fuser -k 5432/tcp 2>/dev/null || true
+          echo "stopped and masked postgres (${SECONDS}s)"
       - name: Install Flisk
         # Pinned: 1.4.51 to 1.4.67 break every Prisma image build (the stashed Prisma CLI is a
         # dangling symlink, flisk-sh/flisk#4409). Back to @latest once a release contains that fix.
@@ -42,12 +46,16 @@ jobs:
         run: flisk doctor --no-ping
 
   e2e:
-    name: 🚀 Flisk end-to-end smoke test
+    name: 🚀 Flisk end-to-end smoke test (${{ matrix.flisk-channel }})
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        flisk-channel: [pinned, latest]
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
@@ -55,14 +63,24 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/tilt-dev/tilt/master/scripts/install.sh | bash
       - name: Free port 5432
         run: |
-          sudo systemctl stop postgresql.socket 'postgresql@*.socket' 2>/dev/null || true
-          sudo systemctl stop postgresql.service 'postgresql@*.service' 2>/dev/null || true
-          sudo DEBIAN_FRONTEND=noninteractive apt-get remove --purge -y 'postgresql*' >/dev/null 2>&1 || true
+          if ! sudo ss -ltn 2>/dev/null | grep -q ':5432 '; then
+            echo "port 5432 is free (${SECONDS}s)"
+            exit 0
+          fi
+          sudo systemctl stop postgresql.socket 'postgresql@*.socket' postgresql.service 'postgresql@*.service' 2>/dev/null || true
+          sudo systemctl mask postgresql.service postgresql.socket 2>/dev/null || true
           sudo fuser -k 5432/tcp 2>/dev/null || true
+          echo "stopped and masked postgres (${SECONDS}s)"
       - name: Install Flisk
-        # Pinned: 1.4.51 to 1.4.67 break every Prisma image build (the stashed Prisma CLI is a
-        # dangling symlink, flisk-sh/flisk#4409). Back to @latest once a release contains that fix.
-        run: npm install --global @flisk-sh/flisk@1.4.50
+        env:
+          FLISK_CHANNEL: ${{ matrix.flisk-channel }}
+        run: |
+          version="$FLISK_CHANNEL"
+          if [ "$version" = pinned ]; then
+            version="$(node -p "require('./package.json').devDependencies['@flisk-sh/flisk']")"
+          fi
+          npm install --global "@flisk-sh/flisk@$version"
+          flisk --version
       - name: Generate project configuration
         run: flisk project --yes
       - name: Install frontend dependencies for the host typecheck
@@ -71,7 +89,7 @@ jobs:
         # here, or the resource fails with "typecheck needs host dependencies".
         run: |
           for pkg in $(grep -l '"typecheck"' services/*/*/package.json 2>/dev/null || true); do
-            (cd "$(dirname "$pkg")" && bun install)
+            (cd "$(dirname "$pkg")" && bun install --frozen-lockfile)
           done
       - name: Start the example and verify real app routes
         shell: bash
