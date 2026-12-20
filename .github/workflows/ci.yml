@@ -89,7 +89,7 @@ jobs:
         # here, or the resource fails with "typecheck needs host dependencies".
         run: |
           for pkg in $(grep -l '"typecheck"' services/*/*/package.json 2>/dev/null || true); do
-            (cd "$(dirname "$pkg")" && bun install)
+            (cd "$(dirname "$pkg")" && bun install --frozen-lockfile)
           done
       - name: Start the example and verify real app routes
         shell: bash
