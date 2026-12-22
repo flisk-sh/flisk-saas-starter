@@ -39,7 +39,7 @@ jobs:
       - name: Install Flisk
         # Pinned: 1.4.51 to 1.4.67 break every Prisma image build (the stashed Prisma CLI is a
         # dangling symlink, flisk-sh/flisk#4409). Back to @latest once a release contains that fix.
-        run: npm install --global @flisk-sh/flisk@1.4.50
+        run: npm install --ignore-scripts --global @flisk-sh/flisk@1.4.50
       - name: Generate project configuration
         run: flisk project --yes
       - name: Run flisk doctor
@@ -79,7 +79,7 @@ jobs:
           if [ "$version" = pinned ]; then
             version="$(node -p "require('./package.json').devDependencies['@flisk-sh/flisk']")"
           fi
-          npm install --global "@flisk-sh/flisk@$version"
+          npm install --ignore-scripts --global "@flisk-sh/flisk@$version"
           flisk --version
       - name: Generate project configuration
         run: flisk project --yes
