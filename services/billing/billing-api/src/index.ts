@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { randomBytes } from 'crypto';
 
 const app = new Hono();
 
@@ -56,7 +57,7 @@ app.post('/api/v1/checkout-session', async (c) => {
     const body = await c.req.json().catch(() => null);
     const plan = plans.find((candidate) => candidate.id === body?.planId);
     if (!plan) return c.json({ error: 'An existing planId is required.' }, 400);
-    const sessionId = `cs_test_${Math.random().toString(36).slice(2, 12)}`;
+    const sessionId = `cs_test_${randomBytes(12).toString('base64url').slice(0, 10)}`;
 
     sessions.set(sessionId, { planId: plan.id, status: 'requires_payment_method' });
 
