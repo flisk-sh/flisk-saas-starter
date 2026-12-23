@@ -12,12 +12,12 @@
     "dependencies": {
         "hono": "^4.13.23",
         "@prisma/client": "7.5.0",
-        "@prisma/adapter-pg": "7.10.0"
+        "@prisma/adapter-pg": "7.10.1"
     },
     "devDependencies": {
-        "@types/bun": "^1.4.5",
-        "@types/node": "^20.0.0",
-        "typescript": "^5.7.2",
+        "@types/bun": "^1.5.0",
+        "@types/node": "^26.6.12",
+        "typescript": "^7.1.2",
         "prisma": "7.10.1"
     }
 }
