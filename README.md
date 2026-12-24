@@ -148,6 +148,7 @@ Each resource is standalone and testable:
 cd services/billing/billing-api
 bun install
 bun run typecheck
+bun run test
 ```
 
 ---
