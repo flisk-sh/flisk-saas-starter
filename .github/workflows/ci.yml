@@ -97,6 +97,10 @@ jobs:
           for pkg in $(grep -l '"typecheck"' services/*/*/package.json 2>/dev/null || true); do
             (cd "$(dirname "$pkg")" && bun install --ignore-scripts --frozen-lockfile)
           done
+      - name: Test the APIs and the frontends
+        run: |
+          bun test --max-concurrency 1
+          bun run --filter '*-app' test
       - name: Start the example and verify real app routes
         shell: bash
         env:
